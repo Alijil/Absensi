@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Data Karyawan{% endblock %}
+{% block page_title %}Data Karyawan{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-users"></i> Daftar Karyawan</div>
+    <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus"></i> Tambah Karyawan
+    </a>
+  </div>
+  <div class="card-body" style="padding-bottom:0">
+    <form class="flex gap-2 mb-4" method="GET">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Cari nama atau username..." style="max-width:280px">
+      <select name="dept" class="form-control" style="max-width:200px">
+        <option value="">Semua Departemen</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if dept_id == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search"></i></button>
+      {% if q or dept_id %}<a href="{{ url_for('admin.users') }}" class="btn btn-outline btn-sm">Reset</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Karyawan</th>
+          <th>Departemen</th>
+          <th>Bergabung</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="text-muted text-sm">{{ loop.index }}</td>
+          <td>
+            <div class="flex-center gap-2">
+              <div class="avatar">{{ user.full_name[0] }}</div>
+              <div>
+                <div class="fw-600">{{ user.full_name }}</div>
+                <div class="text-sm text-muted">{{ user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-sm">{{ user.department.name if user.department else '-' }}</td>
+          <td class="text-sm">{{ user.join_date.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if user.is_active %}
+            <span class="badge badge-success"><span class="status-dot online"></span>Aktif</span>
+            {% else %}
+            <span class="badge badge-secondary"><span class="status-dot offline"></span>Nonaktif</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex gap-2">
+              <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-outline btn-sm btn-icon" title="Edit">
+                <i class="fas fa-pen"></i>
+              </a>
+              <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                    onsubmit="return confirm('Hapus karyawan {{ user.full_name }}?')">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <i class="fas fa-users"></i>
+              <h3>Tidak ada karyawan ditemukan</h3>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

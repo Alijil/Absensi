@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pendaftaran Akun — SiAbsen</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width: 500px;">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📋</div>
+      <div>
+        <div class="auth-title">SiAbsen</div>
+        <div class="auth-subtitle">Sistem Absensi Karyawan</div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}"><i class="fas fa-exclamation-circle"></i> {{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="auth-form-title">Daftar Akun Baru 🚀</div>
+    <div class="auth-form-sub">Lengkapi data diri Anda untuk membuat akun karyawan</div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap</label>
+        <div class="input-group">
+          <i class="fas fa-id-card input-group-icon"></i>
+          <input type="text" name="full_name" class="form-control" placeholder="Masukkan nama lengkap" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <i class="fas fa-user input-group-icon"></i>
+          <input type="text" name="username" class="form-control" placeholder="Masukkan username" required autocomplete="username">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="input-group">
+          <i class="fas fa-envelope input-group-icon"></i>
+          <input type="email" name="email" class="form-control" placeholder="nama@contoh.com" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Departemen / Divisi</label>
+        <div class="input-group">
+          <i class="fas fa-building input-group-icon"></i>
+          <select name="department_id" class="form-control" style="background-color: white;" required>
+            <option value="" disabled selected>-- Pilih Departemen --</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}">{{ dept.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">No. Telepon</label>
+        <div class="input-group">
+          <i class="fas fa-phone input-group-icon"></i>
+          <input type="text" name="phone" class="form-control" placeholder="08xx-xxxx-xxxx">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <i class="fas fa-lock input-group-icon"></i>
+          <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter" required autocomplete="new-password">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Konfirmasi Password</label>
+        <div class="input-group">
+          <i class="fas fa-check-double input-group-icon"></i>
+          <input type="password" name="confirm_password" class="form-control" placeholder="Ulangi password" required autocomplete="new-password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top: 20px;">
+        <i class="fas fa-user-plus"></i> Daftar Sekarang
+      </button>
+    </form>
+
+    <div class="mt-4 text-sm text-muted" style="text-align:center">
+      Sudah punya akun? <a href="{{ url_for('auth.login') }}" class="auth-link">Sign in di sini</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

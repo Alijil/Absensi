@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Edit Absensi{% endblock %}
+{% block page_title %}Edit Data Absensi{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:500px; margin:0 auto">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-pen"></i> Edit Absensi</div>
+    <a href="{{ url_for('admin.absensi') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Kembali</a>
+  </div>
+  <div class="card-body">
+    <div style="padding:12px; background:#f8fafc; border-radius:8px; margin-bottom:16px">
+      <div class="fw-600">{{ att.user.full_name }}</div>
+      <div class="text-sm text-muted">{{ att.date.strftime('%d %B %Y') }}</div>
+    </div>
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-control">
+          {% for s in ['hadir','terlambat','izin','sakit','alpha'] %}
+          <option value="{{ s }}" {% if att.status == s %}selected{% endif %}>{{ s.capitalize() }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Check In</label>
+          <input type="datetime-local" name="check_in" class="form-control"
+            value="{{ att.check_in.strftime('%Y-%m-%dT%H:%M') if att.check_in else '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Check Out</label>
+          <input type="datetime-local" name="check_out" class="form-control"
+            value="{{ att.check_out.strftime('%Y-%m-%dT%H:%M') if att.check_out else '' }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan</label>
+        <textarea name="notes" class="form-control" rows="3" placeholder="Catatan opsional">{{ att.notes or '' }}</textarea>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+        <a href="{{ url_for('admin.absensi') }}" class="btn btn-outline">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

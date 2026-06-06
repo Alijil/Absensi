@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Data Absensi{% endblock %}
+{% block page_title %}Data Absensi{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="card mb-4">
+  <div class="card-body" style="padding:16px">
+    <form class="flex gap-2 flex-wrap" method="GET">
+      <input type="date" name="date" value="{{ filter_date }}" class="form-control" style="max-width:180px">
+      <select name="dept" class="form-control" style="max-width:200px">
+        <option value="">Semua Departemen</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if filter_dept == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Filter</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Attendance Records -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-calendar-check"></i>
+        Absensi {{ sel_date.strftime('%d %B %Y') }}
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="showModal('manualModal')">
+        <i class="fas fa-plus"></i> Input Manual
+      </button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Karyawan</th><th>Check In</th><th>Check Out</th><th>Jam Kerja</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% for att, user in records %}
+          <tr>
+            <td>
+              <div class="flex-center gap-2">
+                <div class="avatar" style="width:28px;height:28px;font-size:11px">{{ user.full_name[0] }}</div>
+                <div>
+                  <div class="fw-600 text-sm">{{ user.full_name }}</div>
+                  <div class="text-sm text-muted">{{ user.department.name if user.department else '-' }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="text-sm">{{ att.check_in.strftime('%H:%M') if att.check_in else '-' }}</td>
+            <td class="text-sm">{{ att.check_out.strftime('%H:%M') if att.check_out else '-' }}</td>
+            <td class="text-sm">{{ att.work_hours }} jam</td>
+            <td><span class="badge badge-{{ att.get_status_badge() }}">{{ att.status.capitalize() }}</span></td>
+            <td>
+              <a href="{{ url_for('admin.edit_absensi', att_id=att.id) }}" class="btn btn-outline btn-sm btn-icon">
+                <i class="fas fa-pen"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not records %}
+          <tr><td colspan="6" class="text-center text-muted text-sm" style="padding:32px">Tidak ada data absensi</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Belum Absen -->
+  {% if absent_users %}
+  <div class="card" style="grid-column: 1 / -1;">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-user-xmark" style="color:var(--danger)"></i> Belum Absen</div>
+      <span class="badge badge-danger">{{ absent_users|length }} orang</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex; flex-wrap:wrap; gap:8px">
+        {% for u in absent_users %}
+        <div class="flex-center gap-2" style="padding:6px 12px; background:#fef2f2; border-radius:8px">
+          <div class="avatar" style="width:24px;height:24px;font-size:10px;background:#ef4444">{{ u.full_name[0] }}</div>
+          <span class="text-sm">{{ u.full_name }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Manual Input Modal -->
+<div class="modal-backdrop" id="manualModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="fw-700">Input Absensi Manual</span>
+      <button class="btn-close" onclick="hideModal('manualModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin.manual_absensi') }}">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Karyawan</label>
+          <select name="user_id" class="form-control" required>
+            <option value="">-- Pilih Karyawan --</option>
+            {% for u in absent_users %}
+            <option value="{{ u.id }}">{{ u.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal</label>
+          <input type="date" name="date" class="form-control" value="{{ filter_date }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            <option value="hadir">Hadir</option>
+            <option value="terlambat">Terlambat</option>
+            <option value="izin">Izin</option>
+            <option value="sakit">Sakit</option>
+            <option value="alpha">Alpha</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="hideModal('manualModal')">Batal</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+</script>
+{% endblock %}

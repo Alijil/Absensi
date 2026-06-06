@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Permohonan Izin{% endblock %}
+{% block page_title %}Permohonan Izin{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-file-circle-check"></i> Permohonan Izin</div>
+    <div class="flex gap-2">
+      {% for s, label in [('pending','Pending'),('approved','Disetujui'),('rejected','Ditolak'),('all','Semua')] %}
+      <a href="{{ url_for('admin.izin', status=s) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == s else 'btn-outline' }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Karyawan</th><th>Jenis</th><th>Periode</th><th>Durasi</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for leave in leaves %}
+        <tr>
+          <td>
+            <div class="fw-600 text-sm">{{ leave.user.full_name }}</div>
+            <div class="text-sm text-muted">{{ leave.user.department.name if leave.user.department else '-' }}</div>
+          </td>
+          <td><span class="badge badge-info">{{ leave.leave_type.capitalize() }}</span></td>
+          <td class="text-sm">
+            {{ leave.start_date.strftime('%d/%m/%Y') }}
+            {% if leave.start_date != leave.end_date %}– {{ leave.end_date.strftime('%d/%m/%Y') }}{% endif %}
+          </td>
+          <td class="text-sm">{{ leave.days_count() }} hari</td>
+          <td class="text-sm" style="max-width:200px">{{ leave.reason[:80] }}{% if leave.reason|length > 80 %}...{% endif %}</td>
+          <td>
+            {% set badges = {'pending':'warning','approved':'success','rejected':'danger'} %}
+            <span class="badge badge-{{ badges.get(leave.status,'secondary') }}">{{ leave.status.capitalize() }}</span>
+          </td>
+          <td>
+            {% if leave.status == 'pending' %}
+            <button class="btn btn-sm btn-outline" onclick="openReview('{{ leave.id }}')"></button>
+              <i class="fas fa-gavel"></i> Review
+            </button>
+            {% else %}
+            <span class="text-sm text-muted">{{ leave.admin_notes[:30] if leave.admin_notes else '-' }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted text-sm" style="padding:32px">Tidak ada permohonan</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="reviewModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="fw-700">Review Permohonan</span>
+      <button class="btn-close" onclick="hideModal('reviewModal')">✕</button>
+    </div>
+    <form method="POST" id="reviewForm">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Catatan Admin (opsional)</label>
+          <textarea name="admin_notes" class="form-control" rows="3" placeholder="Tambahkan catatan..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="hideModal('reviewModal')">Batal</button>
+        <button type="submit" name="action" value="rejected" class="btn btn-danger"><i class="fas fa-times"></i> Tolak</button>
+        <button type="submit" name="action" value="approved" class="btn btn-success"><i class="fas fa-check"></i> Setujui</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showModal(id) {
+  document.getElementById(id).classList.add('show');
+}
+
+function hideModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function openReview(leaveId) {
+  document.getElementById('reviewForm').action = "/admin/izin/review/" + leaveId;
+  showModal('reviewModal');
+}
+</script>
+{% endblock %}

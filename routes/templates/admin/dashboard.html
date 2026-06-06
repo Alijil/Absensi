@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Admin — SiAbsen{% endblock %}
+{% block page_title %}Dashboard Ringkasan{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+  
+  <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px;">
+    <div style="background: rgba(30, 64, 175, 0.1); color: #1e40af; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+      <i class="fas fa-users"></i>
+    </div>
+    <div>
+      <div style="font-size: 14px; color: #64748b; font-weight: 500;">Total Karyawan</div>
+      <div style="font-size: 22px; font-weight: 700; color: #1e293b;">12 Karyawan</div>
+    </div>
+  </div>
+
+  <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px;">
+    <div style="background: rgba(22, 163, 74, 0.1); color: #16a34a; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+      <i class="fas fa-user-check"></i>
+    </div>
+    <div>
+      <div style="font-size: 14px; color: #64748b; font-weight: 500;">Hadir Hari Ini</div>
+      <div style="font-size: 22px; font-weight: 700; color: #1e293b;">10 Orang</div>
+    </div>
+  </div>
+
+  <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px;">
+    <div style="background: rgba(234, 179, 8, 0.1); color: #eab308; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+      <i class="fas fa-file-invoice"></i>
+    </div>
+    <div>
+      <div style="font-size: 14px; color: #64748b; font-weight: 500;">Izin/Sakit</div>
+      <div style="font-size: 22px; font-weight: 700; color: #1e293b;">2 Orang</div>
+    </div>
+  </div>
+
+</div>
+
+<div style="background: white; padding: 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 30px;">
+  <div style="margin-bottom: 20px;">
+    <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0;">Grafik Kehadiran Mingguan</h3>
+    <p style="font-size: 13px; color: #64748b; margin: 4px 0 0 0;">Visualisasi data presensi masuk kerja karyawan</p>
+  </div>
+  
+  <div style="position: relative; height: 300px; width: 100%;">
+    <canvas id="attendanceChart"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Mengambil data dari Flask back-end
+  const rawData = '{{ chart_data | tojson | safe if chart_data else "[]" }}';
+  const chartData = JSON.parse(rawData);
+  const canvasElement = document.getElementById('attendanceChart');
+  
+  if (canvasElement && chartData.length > 0) {
+    const ctx = canvasElement.getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: chartData.map(d => d.date),
+        datasets: [{
+          label: 'Jumlah Hadir',
+          data: chartData.map(d => d.count),
+          backgroundColor: 'rgba(30,64,175,0.15)',
+          borderColor: '#1e40af',
+          borderWidth: 2,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true, 
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  } else if (canvasElement) {
+    // Tampilan cadangan jika data dari python masih kosong saat awal instalasi database
+    const ctx = canvasElement.getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'],
+        datasets: [{
+          label: 'Jumlah Hadir (Demo)',
+          data: [8, 10, 9, 11, 10],
+          backgroundColor: 'rgba(30,64,175,0.15)',
+          borderColor: '#1e40af',
+          borderWidth: 2,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

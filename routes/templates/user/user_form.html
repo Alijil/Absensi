@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if user else 'Tambah' }} Karyawan{% endblock %}
+{% block page_title %}{{ 'Edit' if user else 'Tambah' }} Karyawan{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:640px; margin:0 auto">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fas fa-{{ 'user-pen' if user else 'user-plus' }}"></i>
+      {{ 'Edit Data' if user else 'Tambah Karyawan Baru' }}
+    </div>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-outline btn-sm">
+      <i class="fas fa-arrow-left"></i> Kembali
+    </a>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" name="full_name" class="form-control"
+            value="{{ user.full_name if user else '' }}" required placeholder="Nama lengkap">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control"
+            value="{{ user.username if user else '' }}" {% if user %}disabled{% else %}required{% endif %}
+            placeholder="Username unik">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control"
+          value="{{ user.email if user else '' }}" required placeholder="email@contoh.com">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Departemen</label>
+          <select name="department_id" class="form-control">
+            <option value="">-- Pilih --</option>
+            {% for d in departments %}
+            <option value="{{ d.id }}" {% if user and user.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-control">
+            <option value="user" {% if not user or user.role == 'user' %}selected{% endif %}>Karyawan</option>
+            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">No. Telepon</label>
+          <input type="tel" name="phone" class="form-control"
+            value="{{ user.phone if user else '' }}" placeholder="08xx-xxxx-xxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Bergabung</label>
+          <input type="date" name="join_date" class="form-control"
+            value="{{ user.join_date.strftime('%Y-%m-%d') if user and user.join_date else '' }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ 'Password Baru (kosongkan jika tidak diubah)' if user else 'Password' }}</label>
+        <input type="password" name="password" class="form-control"
+          {% if not user %}required{% endif %} placeholder="Min. 6 karakter">
+      </div>
+      {% if user %}
+      <div class="form-group">
+        <label class="flex-center gap-2" style="cursor:pointer; font-size:13px">
+          <input type="checkbox" name="is_active" {% if user.is_active %}checked{% endif %}>
+          Akun Aktif
+        </label>
+      </div>
+      {% endif %}
+      <div class="flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> {{ 'Simpan Perubahan' if user else 'Tambah Karyawan' }}
+        </button>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

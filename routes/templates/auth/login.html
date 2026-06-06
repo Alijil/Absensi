@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — SiAbsen</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📋</div>
+      <div>
+        <div class="auth-title">SiAbsen</div>
+        <div class="auth-subtitle">Sistem Absensi Karyawan</div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}"><i class="fas fa-info-circle"></i> {{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="auth-form-title">Selamat Datang 👋</div>
+    <div class="auth-form-sub">Masuk ke akun Anda untuk melanjutkan</div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <i class="fas fa-user input-group-icon"></i>
+          <input type="text" name="username" class="form-control" placeholder="Masukkan username" required autocomplete="username">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <i class="fas fa-lock input-group-icon"></i>
+          <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Masukkan password" required autocomplete="current-password">
+        </div>
+      </div>
+      <div class="form-group flex-between" style="margin-bottom:20px">
+        <label class="flex-center gap-2 text-sm" style="cursor:pointer">
+          <input type="checkbox" name="remember"> Ingat saya
+        </label>
+        <span class="text-sm text-muted" style="cursor:pointer" onclick="togglePass()">
+          <i class="fas fa-eye" id="eyeIcon"></i> Lihat password
+        </span>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fas fa-right-to-bracket"></i> Masuk
+      </button>
+    </form>
+
+    <div class="mt-4 text-sm text-muted" style="text-align:center">
+      Belum punya akun? <a href="{{ url_for('auth.register') }}" class="auth-link">Daftar sekarang</a>
+    </div>
+
+    <div style="margin-top:24px; padding-top:16px; border-top:1px solid #e2e8f0;">
+      <div class="text-sm text-muted" style="margin-bottom:10px; font-weight:600;">Akun Demo:</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button onclick="fillLogin('admin','admin123')" class="btn btn-outline btn-sm">
+          <i class="fas fa-shield-halved"></i> Admin
+        </button>
+        <button onclick="fillLogin('budi','user123')" class="btn btn-outline btn-sm">
+          <i class="fas fa-user"></i> Karyawan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function fillLogin(u, p) {
+  document.querySelector('[name=username]').value = u;
+  document.querySelector('[name=password]').value = p;
+}
+function togglePass() {
+  const inp = document.getElementById('passwordInput');
+  const icon = document.getElementById('eyeIcon');
+  if (inp.type === 'password') {
+    inp.type = 'text'; icon.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password'; icon.className = 'fas fa-eye';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Profil Saya{% endblock %}
+{% block page_title %}Profil Saya{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <!-- Update Profile -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-user-edit"></i> Informasi Profil</div>
+    </div>
+    <div class="card-body">
+      <div style="text-align:center; margin-bottom:20px">
+        <div class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto">{{ current_user.full_name[0] }}</div>
+        <div class="fw-700" style="font-size:18px;margin-top:10px">{{ current_user.full_name }}</div>
+        <div class="text-sm text-muted">{{ current_user.department.name if current_user.department else 'Karyawan' }}</div>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="action" value="update_profile">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" name="full_name" class="form-control" value="{{ current_user.full_name }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Telepon</label>
+          <input type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}" placeholder="08xx-xxxx-xxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alamat</label>
+          <textarea name="address" class="form-control" rows="3" placeholder="Alamat lengkap">{{ current_user.address or '' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departemen</label>
+          <input type="text" class="form-control" value="{{ current_user.department.name if current_user.department else '-' }}" disabled>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password -->
+  <div>
+    <div class="card mb-4">
+      <div class="card-header">
+        <div class="card-title"><i class="fas fa-key"></i> Ubah Password</div>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="change_password">
+          <div class="form-group">
+            <label class="form-label">Password Saat Ini</label>
+            <input type="password" name="old_password" class="form-control" required placeholder="Password lama">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password Baru</label>
+            <input type="password" name="new_password" class="form-control" required placeholder="Min. 6 karakter">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Password Baru</label>
+            <input type="password" name="confirm_password" class="form-control" required placeholder="Ulangi password baru">
+          </div>
+          <button type="submit" class="btn btn-warning"><i class="fas fa-lock"></i> Ubah Password</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fas fa-info-circle"></i> Info Akun</div>
+      </div>
+      <div class="card-body">
+        <div class="flex-between mb-3" style="margin-bottom:12px">
+          <span class="text-sm text-muted">Status Akun</span>
+          <span class="badge badge-success">Aktif</span>
+        </div>
+        <div class="flex-between mb-3" style="margin-bottom:12px">
+          <span class="text-sm text-muted">Tanggal Bergabung</span>
+          <span class="text-sm fw-600">{{ current_user.join_date.strftime('%d %B %Y') if current_user.join_date else '-' }}</span>
+        </div>
+        <div class="flex-between">
+          <span class="text-sm text-muted">Role</span>
+          <span class="badge badge-primary">Karyawan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

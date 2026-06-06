@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Karyawan{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:20px">
+  <!-- Clock & Check in/out -->
+  <div>
+    <div class="clock-card">
+      <div class="clock-time" id="dashClock">--:--:--</div>
+      <div class="clock-date" id="dashDate"></div>
+      {% if today_attendance %}
+        {% if today_attendance.check_out %}
+        <div style="margin-top:16px; padding:10px; background:rgba(255,255,255,.15); border-radius:10px; text-align:center">
+          <i class="fas fa-check-circle"></i> Selesai bekerja hari ini
+          <div style="font-size:12px; opacity:.8; margin-top:4px">{{ today_attendance.work_hours }} jam kerja</div>
+        </div>
+        {% else %}
+        <div style="margin-top:16px; padding:10px; background:rgba(255,255,255,.15); border-radius:10px; font-size:13px">
+          <i class="fas fa-arrow-right-to-bracket"></i>
+          Check in: <strong>{{ today_attendance.check_in.strftime('%H:%M') }}</strong>
+          &nbsp;|&nbsp;
+          <span class="badge badge-{{ today_attendance.get_status_badge() }}" style="font-size:11px">{{ today_attendance.status.capitalize() }}</span>
+        </div>
+        <div class="checkin-btn">
+          <form method="POST" action="{{ url_for('user.checkout') }}" style="width:100%">
+            <button type="submit" class="btn btn-success" style="width:100%; justify-content:center" onclick="return confirm('Konfirmasi check-out?')">
+              <i class="fas fa-arrow-right-from-bracket"></i> Check Out Sekarang
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      {% else %}
+      <div class="checkin-btn">
+        <form method="POST" action="{{ url_for('user.checkin') }}" style="width:100%">
+          <button type="submit" class="btn btn-success" style="width:100%; justify-content:center">
+            <i class="fas fa-fingerprint"></i> Check In Sekarang
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Stats Bulan Ini -->
+    <div class="stats-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+        <div><div class="stat-value">{{ stats.hadir }}</div><div class="stat-label">Hadir</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+        <div><div class="stat-value">{{ stats.terlambat }}</div><div class="stat-label">Terlambat</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-file-circle-check"></i></div>
+        <div><div class="stat-value">{{ stats.izin }}</div><div class="stat-label">Izin/Sakit</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon cyan"><i class="fas fa-business-time"></i></div>
+        <div><div class="stat-value">{{ stats.total_jam }}</div><div class="stat-label">Jam Kerja</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div style="display:flex; flex-direction:column; gap:16px">
+    <!-- Profile Card -->
+    <div class="card">
+      <div class="card-body" style="display:flex; align-items:center; gap:16px">
+        <div class="avatar" style="width:56px;height:56px;font-size:22px;flex-shrink:0">{{ current_user.full_name[0] }}</div>
+        <div>
+          <div class="fw-700" style="font-size:16px">{{ current_user.full_name }}</div>
+          <div class="text-sm text-muted">{{ current_user.department.name if current_user.department else 'Karyawan' }}</div>
+          <div class="text-sm text-muted">{{ current_user.email }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <div class="card" style="flex:1">
+      <div class="card-header">
+        <div class="card-title"><i class="fas fa-bullhorn"></i> Pengumuman</div>
+      </div>
+      <div class="card-body">
+        {% for ann in announcements %}
+        <div style="padding:10px; background:#f8fafc; border-radius:8px; margin-bottom:8px;">
+          <div class="fw-600 text-sm">{{ ann.title }}</div>
+          <div class="text-sm text-muted" style="margin-top:4px">{{ ann.content[:80] }}{% if ann.content|length > 80 %}...{% endif %}</div>
+          <div style="font-size:11px; color:#94a3b8; margin-top:6px">{{ ann.created_at.strftime('%d %b %Y') }}</div>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:20px"><i class="fas fa-bell-slash"></i><div class="text-sm text-muted mt-3">Tidak ada pengumuman</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Attendance -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fas fa-clock-rotate-left"></i> Absensi Terbaru</div>
+    <a href="{{ url_for('user.riwayat') }}" class="btn btn-outline btn-sm">Lihat Semua</a>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Tanggal</th><th>Check In</th><th>Check Out</th><th>Jam Kerja</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for att in recent %}
+        <tr>
+          <td class="text-sm fw-600">{{ att.date.strftime('%A, %d %b %Y') }}</td>
+          <td class="text-sm">{{ att.check_in.strftime('%H:%M') if att.check_in else '-' }}</td>
+          <td class="text-sm">{{ att.check_out.strftime('%H:%M') if att.check_out else '-' }}</td>
+          <td class="text-sm">{{ att.work_hours }} jam</td>
+          <td><span class="badge badge-{{ att.get_status_badge() }}">{{ att.status.capitalize() }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted text-sm" style="padding:24px">Belum ada riwayat absensi</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateDashClock() {
+  const now = new Date();
+  document.getElementById('dashClock').textContent = now.toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  document.getElementById('dashDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+setInterval(updateDashClock, 1000);
+updateDashClock();
+</script>
+{% endblock %}

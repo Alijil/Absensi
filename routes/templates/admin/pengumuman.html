@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Pengumuman{% endblock %}
+{% block page_title %}Manajemen Pengumuman{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-bullhorn"></i> Daftar Pengumuman</div>
+    </div>
+    <div class="card-body">
+      {% for ann in announcements %}
+      <div style="padding:14px; border:1px solid var(--border); border-radius:10px; margin-bottom:12px;">
+        <div class="flex-between mb-3">
+          <div class="fw-700 text-sm">{{ ann.title }}</div>
+          <form method="POST" action="{{ url_for('admin.delete_pengumuman', ann_id=ann.id) }}"
+                onsubmit="return confirm('Hapus pengumuman ini?')">
+            <button type="submit" class="btn btn-danger btn-sm btn-icon"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+        <div class="text-sm text-muted" style="margin-bottom:8px">{{ ann.content }}</div>
+        <div class="text-sm text-muted" style="font-size:11px">
+          <i class="fas fa-user"></i> {{ ann.author.full_name if ann.author else 'Admin' }}
+          &nbsp;|&nbsp;
+          <i class="fas fa-clock"></i> {{ ann.created_at.strftime('%d %b %Y, %H:%M') }}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <h3>Belum ada pengumuman</h3>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-plus-circle"></i> Buat Pengumuman</div>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Judul</label>
+          <input type="text" name="title" class="form-control" placeholder="Judul pengumuman" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Konten</label>
+          <textarea name="content" class="form-control" rows="6" placeholder="Isi pengumuman..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Publikasikan</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

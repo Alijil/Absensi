@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Pengajuan Izin{% endblock %}
+{% block page_title %}Pengajuan Izin{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <!-- Form Ajukan Izin -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-file-circle-plus"></i> Ajukan Izin/Cuti</div>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Jenis Izin</label>
+          <select name="leave_type" class="form-control" required>
+            <option value="">-- Pilih Jenis --</option>
+            <option value="cuti">Cuti Tahunan</option>
+            <option value="sakit">Sakit</option>
+            <option value="izin">Izin Keperluan</option>
+            <option value="dinas">Dinas Luar</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Tanggal Mulai</label>
+            <input type="date" name="start_date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Akhir</label>
+            <input type="date" name="end_date" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alasan</label>
+          <textarea name="reason" class="form-control" rows="4" placeholder="Jelaskan alasan pengajuan izin..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-paper-plane"></i> Ajukan Permohonan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Riwayat Izin -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-list-check"></i> Riwayat Permohonan</div>
+    </div>
+    <div class="card-body">
+      {% for leave in leaves %}
+      <div style="padding:12px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px;">
+        <div class="flex-between mb-3">
+          <span class="badge badge-info">{{ leave.leave_type.capitalize() }}</span>
+          {% set badge_map = {'pending':'warning','approved':'success','rejected':'danger'} %}
+          <span class="badge badge-{{ badge_map.get(leave.status,'secondary') }}">{{ leave.status.capitalize() }}</span>
+        </div>
+        <div class="text-sm fw-600">
+          {{ leave.start_date.strftime('%d %b %Y') }}
+          {% if leave.start_date != leave.end_date %}– {{ leave.end_date.strftime('%d %b %Y') }}{% endif %}
+          <span class="text-muted">({{ leave.days_count() }} hari)</span>
+        </div>
+        <div class="text-sm text-muted mt-3" style="margin-top:4px">{{ leave.reason[:80] }}{% if leave.reason|length > 80 %}...{% endif %}</div>
+        {% if leave.admin_notes %}
+        <div class="text-sm" style="margin-top:8px; padding:6px 10px; background:#f8fafc; border-radius:6px; border-left:3px solid var(--primary)">
+          <strong>Catatan Admin:</strong> {{ leave.admin_notes }}
+        </div>
+        {% endif %}
+        <div style="font-size:11px; color:#94a3b8; margin-top:8px">{{ leave.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:32px">
+        <i class="fas fa-file-circle-check"></i>
+        <h3>Belum ada permohonan</h3>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
